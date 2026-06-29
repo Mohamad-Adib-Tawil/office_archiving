@@ -22,14 +22,22 @@ class MainActivity : FlutterActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         handleIntent(intent)
-        maybeDispatchPending()
+        // التطبيق يعمل بالفعل → ادفع الملف فوراً إلى Flutter.
+        dispatchPendingAsOpenFile()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         methodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
-        maybeDispatchPending()
+        methodChannel?.setMethodCallHandler { call, result ->
+            when (call.method) {
+                // الإقلاع البارد: Dart يسحب الملف الأولي.
+                "getInitialFile" -> result.success(consumePendingPath())
+                else -> result.notImplemented()
+            }
+        }
     }
 
     private fun handleIntent(intent: Intent?) {
@@ -38,18 +46,22 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun maybeDispatchPending() {
-        val uri = pendingUri ?: return
-        val channel = methodChannel ?: return
-
-        // Copy the URI to a readable cache file and send the absolute path to Flutter
-        try {
+    /** ينسخ الـ URI المعلّق إلى الكاش ويعيد المسار المطلق (أو null). */
+    private fun consumePendingPath(): String? {
+        val uri = pendingUri ?: return null
+        return try {
             val path = copyUriToCache(uri)
-            channel.invokeMethod("openFile", path)
             pendingUri = null
+            path
         } catch (e: Exception) {
-            // Optionally report error to Flutter side in the future
+            pendingUri = null
+            null
         }
+    }
+
+    private fun dispatchPendingAsOpenFile() {
+        val path = consumePendingPath() ?: return
+        methodChannel?.invokeMethod("openFile", path)
     }
 
     private fun copyUriToCache(uri: Uri): String {

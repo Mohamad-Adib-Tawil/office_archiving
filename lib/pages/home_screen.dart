@@ -13,6 +13,7 @@ import 'package:office_archiving/pages/tools_documents_center_page.dart';
 import 'package:office_archiving/l10n/app_localizations.dart';
 
 import '../services/sqlite_service.dart';
+import 'package:office_archiving/services/incoming_file_service.dart';
 import 'package:office_archiving/pages/storage_center_page.dart';
 import 'package:office_archiving/widgets/first_open_animator.dart';
 
@@ -34,6 +35,10 @@ class _HomeScreenState extends State<HomeScreen> {
     sectionCubit = BlocProvider.of<SectionCubit>(context);
     sectionCubit.loadSections();
     super.initState();
+    // أبلغ خدمة الملفات الواردة أن الرئيسية جاهزة كي تفتح أي ملف خارجي معلّق.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      IncomingFileService.instance.markHomeReady();
+    });
   }
 
   @override

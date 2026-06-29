@@ -6,13 +6,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:office_archiving/l10n/app_localizations.dart';
 import 'package:office_archiving/cubit/locale_cubit/locale_cubit.dart';
 import 'package:office_archiving/cubit/theme_cubit/theme_cubit.dart';
-import 'package:flutter/services.dart';
-import 'package:office_archiving/helper/pdf_viewer.dart';
-import 'package:office_archiving/helper/text_viewer.dart';
-import 'package:open_file/open_file.dart';
 import 'package:flutter_quill/flutter_quill.dart' show FlutterQuillLocalizations;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'services/incoming_file_service.dart';
 import 'services/sqlite_service.dart';
 
 void main() async {
@@ -47,39 +44,13 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  static const _channel =
-      MethodChannel('com.werewolf.office_archiving/open_file');
   static final GlobalKey<NavigatorState> _navigatorKey =
       GlobalKey<NavigatorState>();
 
   @override
   void initState() {
     super.initState();
-    _channel.setMethodCallHandler((call) async {
-      if (call.method == 'openFile') {
-        final String path = call.arguments as String;
-        _routeToViewer(path);
-      }
-    });
-  }
-
-  void _routeToViewer(String path) {
-    final lower = path.toLowerCase();
-    if (lower.endsWith('.pdf')) {
-      _navigatorKey.currentState?.push(
-        MaterialPageRoute(builder: (_) => MyPdfViewer(filePath: path)),
-      );
-    } else if (lower.endsWith('.txt')) {
-      _navigatorKey.currentState?.push(
-        MaterialPageRoute(builder: (_) => TextViewer(filePath: path)),
-      );
-    } else if (lower.endsWith('.docx') || lower.endsWith('.xlsx')) {
-      // Fallback: open with system app for now
-      OpenFile.open(path);
-    } else {
-      // Unknown type: try system handler
-      OpenFile.open(path);
-    }
+    IncomingFileService.instance.init(_navigatorKey);
   }
 
   @override
