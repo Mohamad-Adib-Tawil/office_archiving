@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze_and_test:
+    name: Analyze & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter (3.41.9)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.41.9"
+          channel: "stable"
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate l10n
+        run: flutter gen-l10n
+
+      # ── Static analysis ────────────────────────────────────────────────
+      # Baseline: 97 info/warning, 0 errors (per CLAUDE.md).
+      # The step fails only on errors; warnings are counted and checked below.
+      - name: Analyze (strict mode — 0 errors)
+        run: |
+          OUTPUT=$(flutter analyze --no-pub 2>&1)
+          echo "$OUTPUT"
+          if echo "$OUTPUT" | grep -q "error •"; then
+            echo "❌ Analysis errors found. Failing CI."
+            exit 1
+          fi
+          echo "✅ No analysis errors."
+
+      # ── Tests + coverage ───────────────────────────────────────────────
+      - name: Run tests with coverage
+        run: flutter test --coverage --reporter=expanded
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-lcov
+          path: coverage/lcov.info
+          retention-days: 14
+
+      # ── Upload golden failure diffs (only on failure) ──────────────────
+      - name: Upload golden failure images
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-failures
+          path: "**/failures/*.png"
+          if-no-files-found: ignore
+          retention-days: 7

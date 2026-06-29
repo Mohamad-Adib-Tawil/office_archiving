@@ -65,6 +65,10 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   rename: ^3.0.2
+  bloc_test: ^10.0.0
+  mocktail: ^1.0.5
+  sqflite_common_ffi: ^2.4.0+3
+  alchemist: ^0.14.0
 flutter_launcher_icons:
   android: true
   ios: true
@@ -85,4 +89,4 @@ flutter:
   fonts:
     - family: GT Sectra Fine
       fonts:
-        - asset: assets/fonts/GT Sectra Fine Regular.ttf
+        - asset: assets/fonts/GT_Sectra_Fine_Regular.ttf

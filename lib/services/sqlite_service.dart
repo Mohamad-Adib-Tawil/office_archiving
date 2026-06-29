@@ -372,7 +372,7 @@ class DatabaseService {
   Future<List<Map<String, dynamic>>> getItemsMissingOcr({int? limit}) async {
     return await db.query(
       'items',
-      where: '(ocrText IS NULL OR ocrText = "")',
+      where: "(ocrText IS NULL OR ocrText = '')",
       limit: limit,
     );
   }
