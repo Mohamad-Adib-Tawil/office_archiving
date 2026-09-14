@@ -74,16 +74,16 @@ class _AIFeaturesPageState extends State<AIFeaturesPage> with TickerProviderStat
         _extractedText = '';
       });
 
-      final res = await FilePicker.platform.pickFiles(
+      final res = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['pdf'],
       );
-      if (res == null || res.files.isEmpty || res.files.first.path == null) {
+      if (res == null || res.isEmpty || res.first.path == null) {
         if (!mounted) return;
         setState(() => _isProcessing = false);
         return;
       }
-      final path = res.files.first.path!;
+      final path = res.first.path!;
 
       final text = await _ocrService.recognizePdfToText(path, lang: _ocrLang);
 
@@ -525,15 +525,15 @@ class _AIFeaturesPageState extends State<AIFeaturesPage> with TickerProviderStat
   Future<void> _runSmartOrganization() async {
     try {
       setState(() => _isProcessing = true);
-      final res = await FilePicker.platform.pickFiles(
+      final res = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf', 'txt'],
       );
-      if (res == null || res.files.isEmpty || res.files.first.path == null) {
+      if (res == null || res.isEmpty || res.first.path == null) {
         if (mounted) setState(() => _isProcessing = false);
         return;
       }
-      final path = res.files.first.path!;
+      final path = res.first.path!;
       final name = p.basename(path);
       final suggestion = await _smartOrg.suggestOrganization(path, name);
       if (!mounted) return;

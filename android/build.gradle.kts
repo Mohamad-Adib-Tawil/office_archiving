@@ -1,5 +1,6 @@
+@file:Suppress("DEPRECATION")
+
 import com.android.build.gradle.LibraryExtension
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 allprojects {
     repositories {
@@ -28,16 +29,6 @@ subprojects {
         extensions.findByType(LibraryExtension::class.java)?.apply {
             if (namespace.isNullOrBlank()) {
                 namespace = project.group.toString()
-            }
-        }
-
-        afterEvaluate {
-            if (project.name == "flutter_doc_scanner") {
-                tasks.withType(KotlinCompile::class.java).configureEach {
-                    kotlinOptions {
-                        jvmTarget = JavaVersion.VERSION_1_8.toString()
-                    }
-                }
             }
         }
     }

@@ -16,9 +16,9 @@ void addItemFromMemoryStorage(
   try {
     if (!context.mounted) return;
 
-    final result = await FilePicker.platform.pickFiles();
-    if (result != null && result.files.single.path != null) {
-      final originalPath = result.files.single.path!;
+    final result = await FilePicker.pickFiles();
+    if (result != null && result.single.path != null) {
+      final originalPath = result.single.path!;
       final persistedFile = await DocumentStorageService.instance.persistFile(
         sourcePath: originalPath,
         directory: ManagedDirectory.imports,
