@@ -34,16 +34,9 @@ jobs:
 
       # ── Static analysis ────────────────────────────────────────────────
       # Baseline: 97 info/warning, 0 errors (per CLAUDE.md).
-      # The step fails only on errors; warnings are counted and checked below.
+      # Informational diagnostics and warnings are reported without failing CI.
       - name: Analyze (strict mode — 0 errors)
-        run: |
-          OUTPUT=$(flutter analyze --no-pub 2>&1)
-          echo "$OUTPUT"
-          if echo "$OUTPUT" | grep -q "error •"; then
-            echo "❌ Analysis errors found. Failing CI."
-            exit 1
-          fi
-          echo "✅ No analysis errors."
+        run: flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings
 
       # ── Tests + coverage ───────────────────────────────────────────────
       - name: Run tests with coverage
